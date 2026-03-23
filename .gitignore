@@ -1,0 +1,25 @@
+# datasets
+*.csv
+*.json
+*.zip
+*.parquet
+
+# modèles IA
+*.h5
+*.pt
+*.pth
+*.ckpt
+
+# images/vidéos
+*.mp4
+*.avi
+*.jpg
+*.png
+
+# python cache
+__pycache__/
+.ipynb_checkpoints/
+
+# environnements
+venv/
+.env/

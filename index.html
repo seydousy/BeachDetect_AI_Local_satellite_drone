@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segmentation de Plage - Multi-Modèles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #EFF6FF 0%, #ECFEFF 50%, #F0FDFA 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div id="app" class="p-4 md:p-8">
+        <!-- Header -->
+        <div class="max-w-7xl mx-auto mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-blue-500 to-cyan-600 p-3 rounded-2xl shadow-lg">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                            Segmentation de Plage
+                        </h1>
+                        <p class="text-gray-600 text-sm md:text-base">DeepLabV3+ - Multi-Sources</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Model Selection -->
+            <div class="bg-white rounded-xl shadow-lg p-4 mb-4 border border-gray-100">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                    </svg>
+                    <label class="font-semibold text-gray-700">Type d'image :</label>
+                    <div class="flex gap-3">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="modelType" value="drone" checked class="w-4 h-4 text-blue-600">
+                            <span class="text-sm font-medium">🚁 Images Drone</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="modelType" value="satellite" class="w-4 h-4 text-orange-600">
+                            <span class="text-sm font-medium">🛰️ Images Satellite</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <div class="text-sm text-blue-800">
+                        <p class="font-semibold mb-1">À propos des modèles</p>
+                        <p><strong>🚁 Drone</strong>: Optimisé pour images aériennes à basse altitude (haute résolution, vue oblique)</p>
+                        <p><strong>🛰️ Satellite</strong>: Optimisé pour images satellites (vue orthogonale, plus large échelle)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Upload Section -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        Image d'entrée
+                    </h2>
+                    
+                    <div id="uploadArea" class="border-3 border-dashed border-blue-300 rounded-xl p-12 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-300">
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="bg-blue-100 p-6 rounded-full">
+                                <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-lg font-semibold text-gray-700 mb-1">
+                                    Cliquez pour télécharger
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    PNG, JPG jusqu'à 10MB
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="imagePreview" class="hidden relative group mt-4">
+                        <img id="previewImg" src="" alt="Preview" class="w-full h-auto rounded-xl shadow-md">
+                        <button id="resetBtn" class="absolute top-3 right-3 bg-red-500 text-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <button id="processBtn" class="hidden w-full mt-6 bg-gradient-to-r from-blue-600 to-cyan-600 text-white py-3 px-6 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        Lancer la segmentation
+                    </button>
+
+                    <input type="file" id="fileInput" accept="image/*" class="hidden">
+                </div>
+
+                <!-- Result Section -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        Résultat de segmentation
+                    </h2>
+                    
+                    <div id="resultPlaceholder" class="border-2 border-gray-200 rounded-xl p-12 text-center bg-gray-50 h-[400px] flex items-center justify-center">
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="bg-gray-200 p-6 rounded-full">
+                                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                            </div>
+                            <p class="text-gray-500">Le résultat apparaîtra ici</p>
+                        </div>
+                    </div>
+
+                    <div id="resultContainer" class="hidden space-y-4">
+                        <div id="modelUsedBadge" class="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-2 rounded-lg text-center font-semibold"></div>
+                        
+                        <div class="relative">
+                            <img id="resultImg" src="" alt="Result" class="w-full h-auto rounded-xl shadow-md">
+                            <button id="downloadBtn" class="absolute top-3 right-3 bg-green-500 text-white p-2 rounded-full shadow-lg hover:bg-green-600 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5m0 0l5-5m-5 5V3"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div id="metricsGrid" class="grid grid-cols-2 gap-3"></div>
+
+                        <div id="timeMetric" class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border border-purple-200">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-purple-800">Temps de traitement</span>
+                                <span id="processingTime" class="text-lg font-bold text-purple-900">-</span>
+                            </div>
+                        </div>
+
+                        <button id="newAnalysisBtn" class="w-full bg-gray-600 text-white py-3 px-6 rounded-xl font-semibold hover:bg-gray-700 transition-colors">
+                            Nouvelle analyse
+                        </button>
+                    </div>
+
+                    <div id="processingIndicator" class="hidden border-2 border-gray-200 rounded-xl p-12 text-center bg-gray-50 h-[400px] flex items-center justify-center">
+                        <div class="flex flex-col items-center gap-4">
+                            <svg class="w-12 h-12 text-blue-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            <p class="text-gray-700 font-semibold">Traitement en cours...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="mt-8 bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Métriques d'évaluation</h3>
+                <div class="grid md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                        <p class="font-semibold text-blue-600 mb-1">IoU (Intersection over Union)</p>
+                        <p class="text-gray-600">Mesure le chevauchement entre prédiction et vérité terrain</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-cyan-600 mb-1">Dice Score</p>
+                        <p class="text-gray-600">Coefficient de similarité entre les masques</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-teal-600 mb-1">Precision</p>
+                        <p class="text-gray-600">Proportion de pixels correctement prédits comme plage</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-emerald-600 mb-1">Recall</p>
+                        <p class="text-gray-600">Proportion de pixels de plage correctement détectés</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        // Elements
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const resetBtn = document.getElementById('resetBtn');
+        const processBtn = document.getElementById('processBtn');
+        const resultPlaceholder = document.getElementById('resultPlaceholder');
+        const resultContainer = document.getElementById('resultContainer');
+        const processingIndicator = document.getElementById('processingIndicator');
+        const resultImg = document.getElementById('resultImg');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const metricsGrid = document.getElementById('metricsGrid');
+        const processingTime = document.getElementById('processingTime');
+        const newAnalysisBtn = document.getElementById('newAnalysisBtn');
+        const modelUsedBadge = document.getElementById('modelUsedBadge');
+
+        // Upload area click
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    uploadArea.classList.add('hidden');
+                    imagePreview.classList.remove('hidden');
+                    processBtn.classList.remove('hidden');
+                    resetResult();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Reset button
+        resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetAll();
+        });
+
+        // Process button
+        processBtn.addEventListener('click', async () => {
+            processBtn.disabled = true;
+            resultPlaceholder.classList.add('hidden');
+            processingIndicator.classList.remove('hidden');
+
+            await processImage();
+
+            processingIndicator.classList.add('hidden');
+            processBtn.disabled = false;
+        });
+
+        // Download button
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = resultImg.src;
+            link.download = 'segmentation_result.png';
+            link.click();
+        });
+
+        // New analysis button
+        newAnalysisBtn.addEventListener('click', resetAll);
+
+        // Process image with backend
+        async function processImage() {
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+            
+            // Get selected model type
+            const modelType = document.querySelector('input[name="modelType"]:checked').value;
+            formData.append('model_type', modelType);
+
+            try {
+                const response = await fetch('http://localhost:5000/segment', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la segmentation');
+                }
+
+                const data = await response.json();
+                
+                // Display result
+                resultImg.src = data.mask;
+                resultContainer.classList.remove('hidden');
+                processBtn.classList.add('hidden');
+                
+                // Show which model was used
+                const modelIcon = modelType === 'drone' ? '🚁' : '🛰️';
+                const modelName = modelType === 'drone' ? 'Drone' : 'Satellite';
+                modelUsedBadge.textContent = `${modelIcon} Modèle ${modelName} utilisé`;
+                
+                // Display metrics
+                displayMetrics(data.metrics);
+            } catch (error) {
+                alert('❌ Erreur: ' + error.message + '\n\nAssurez-vous que:\n1. Le serveur Flask est démarré (python app.py)\n2. Le modèle ' + modelType + ' est chargé');
+                console.error(error);
+                processingIndicator.classList.add('hidden');
+                resultPlaceholder.classList.remove('hidden');
+                processBtn.disabled = false;
+            }
+        }
+
+        // Display metrics
+        function displayMetrics(metrics) {
+            const metricsConfig = [
+                { label: 'IoU Score', value: metrics.iou, color: 'blue' },
+                { label: 'Dice Score', value: metrics.dice, color: 'cyan' },
+                { label: 'Precision', value: metrics.precision, color: 'teal' },
+                { label: 'Recall', value: metrics.recall, color: 'emerald' }
+            ];
+
+            metricsGrid.innerHTML = metricsConfig.map(m => `
+                <div class="bg-gradient-to-br from-${m.color}-50 to-${m.color}-100 p-4 rounded-xl border border-${m.color}-200">
+                    <p class="text-xs text-${m.color}-600 font-semibold mb-1">${m.label}</p>
+                    <p class="text-2xl font-bold text-${m.color}-800">${m.value}</p>
+                </div>
+            `).join('');
+
+            processingTime.textContent = `${metrics.time}s`;
+        }
+
+        // Reset result
+        function resetResult() {
+            resultContainer.classList.add('hidden');
+            resultPlaceholder.classList.remove('hidden');
+        }
+
+        // Reset all
+        function resetAll() {
+            selectedFile = null;
+            fileInput.value = '';
+            uploadArea.classList.remove('hidden');
+            imagePreview.classList.add('hidden');
+            processBtn.classList.add('hidden');
+            processBtn.disabled = false;
+            resetResult();
+        }
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('border-blue-500', 'bg-blue-50');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('border-blue-500', 'bg-blue-50');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('border-blue-500', 'bg-blue-50');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+
+        // Check available models on load
+        fetch('http://localhost:5000/models')
+            .then(r => r.json())
+            .then(data => {
+                console.log('📊 Modèles disponibles:', data.models);
+            })
+            .catch(err => console.log('Serveur non démarré'));
+    </script>
+</body>
+</html>
